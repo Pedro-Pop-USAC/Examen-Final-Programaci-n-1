@@ -68,7 +68,7 @@ class DiaClimatico(RegistroMeteorologico):
         Retorna:
             float: temp_max - temp_min
         """
-        # TU CÓDIGO AQUÍ
+        return self.temp_max - self.temp_min
 
     def temp_media(self):
         """
@@ -77,7 +77,7 @@ class DiaClimatico(RegistroMeteorologico):
         Retorna:
             float: promedio de temp_max y temp_min
         """
-        # TU CÓDIGO AQUÍ
+        return (self.temp_max + self.temp_min) / 2.0
 
     def es_caluroso(self):
         """
@@ -88,7 +88,7 @@ class DiaClimatico(RegistroMeteorologico):
         Retorna:
             bool: True si temp_max > 28, False en caso contrario
         """
-        # TU CÓDIGO AQUÍ
+        return self.temp_max > 28
 
     def clasificar(self):
         """
@@ -105,7 +105,14 @@ class DiaClimatico(RegistroMeteorologico):
         Retorna:
             str: categoría del día
         """
-        # TU CÓDIGO AQUÍ
+        if self.precipitacion < 1:
+            return 'Seco'
+        elif self.precipitacion < 5:
+            return 'Lluvia ligera'
+        elif self.precipitacion < 20:
+            return 'Lluvia moderada'
+        else:
+            return 'Lluvia intensa'
 
     def descripcion(self):
         """
@@ -120,7 +127,8 @@ class DiaClimatico(RegistroMeteorologico):
         Retorna:
             str: descripción formateada del día
         """
-        # TU CÓDIGO AQUÍ
+        categoria = self.clasificar()
+        return f"{self.fecha} | max={self.temp_max:.1f}°C  min={self.temp_min:.1f}°C | {categoria} | Viento: {self.viento_max:.1f} km/h"
 
     def __str__(self):
         return self.descripcion()
@@ -169,7 +177,12 @@ class RegistroAnual:
         """
         if not self._dias:
             return None
-        # TU CÓDIGO AQUÍ
+        
+        mas_caluroso = self._dias[0]
+        for dia in self._dias:
+            if dia.temp_max > mas_caluroso.temp_max:
+                mas_caluroso = dia
+        return mas_caluroso
 
     def dias_por_tipo(self, tipo):
         """
@@ -184,7 +197,11 @@ class RegistroAnual:
         Retorna:
             list: lista de objetos DiaClimatico filtrada (puede estar vacía)
         """
-        # TU CÓDIGO AQUÍ
+        filtrados = []
+        for dia in self._dias:
+            if dia.clasificar() == tipo:
+                filtrados.append(dia)
+        return filtrados
 
     def temp_promedio_anual(self):
         """
@@ -199,7 +216,13 @@ class RegistroAnual:
         """
         if not self._dias:
             return 0
-        # TU CÓDIGO AQUÍ
+        
+        suma_temp = 0.0
+        for dia in self._dias:
+            suma_temp += dia.temp_max
+            
+        promedio = suma_temp / len(self._dias)
+        return round(promedio, 1)
 
     def resumen(self):
         """
@@ -214,4 +237,19 @@ class RegistroAnual:
         Hint: itera sobre los tipos con un for:
             tipos = ['Seco', 'Lluvia ligera', 'Lluvia moderada', 'Lluvia intensa']
         """
-        # TU CÓDIGO AQUÍ
+        print(f"Resumen Anual - Ciudad: {self.ciudad} | Año: {self.anio}")
+        print(f"Total de días registrados: {len(self)}")
+        
+        mas_caluroso = self.dia_mas_caluroso()
+        if mas_caluroso:
+            print(f"Día más caluroso: {mas_caluroso.fecha} ({mas_caluroso.temp_max}°C)")
+        else:
+            print("Día más caluroso: No hay registros")
+            
+        print(f"Temperatura máxima promedio: {self.temp_promedio_anual()}°C")
+        
+        print("Distribución de días por tipo:")
+        tipos = ['Seco', 'Lluvia ligera', 'Lluvia moderada', 'Lluvia intensa']
+        for t in tipos:
+            cantidad = len(self.dias_por_tipo(t))
+            print(f"  - {t}: {cantidad} días")
